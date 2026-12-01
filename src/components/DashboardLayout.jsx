@@ -22,7 +22,7 @@ function DashboardLayout({ children }) {
           email: profile.email,
           role: profile.role
         });
-      } catch (err) {
+      } catch {
         console.error("Failed to load user profile");
       }
     };

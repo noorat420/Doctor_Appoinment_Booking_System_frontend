@@ -23,7 +23,7 @@ function DoctorsList() {
       setDoctors(data);
       setTotalPages(total);
       setPage(currentPage);
-    } catch (err) {
+    } catch {
       console.error("Failed to load doctors");
     } finally {
       setLoading(false);

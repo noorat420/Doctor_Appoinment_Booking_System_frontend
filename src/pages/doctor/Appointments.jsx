@@ -16,7 +16,7 @@ function DoctorAppointments() {
     try {
       const data = await getDoctorAppointments();
       setAppointments(data);
-    } catch (err) {
+    } catch {
       console.error("Failed to load appointments");
     } finally {
       setLoading(false);
@@ -47,7 +47,7 @@ function DoctorAppointments() {
 
           setShowModal(true);
           fetchAppointments();
-        } catch (err) {
+        } catch {
           setModalData({
             title: "Error",
             message: "Failed to cancel appointment ❌",

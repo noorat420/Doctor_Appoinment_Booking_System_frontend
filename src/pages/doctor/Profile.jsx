@@ -45,7 +45,7 @@ function DoctorProfile() {
         designation: data.designation || "",
         specialization: data.specialization || ""
       });
-    } catch (err) {
+    } catch {
       setError("Failed to load profile");
     } finally {
       setLoading(false);
@@ -73,7 +73,7 @@ function DoctorProfile() {
         specialization: profile.specialization
       });
       setSuccess("Profile updated successfully!");
-    } catch (err) {
+    } catch {
       setError("Failed to update profile");
     } finally {
       setSaving(false);
