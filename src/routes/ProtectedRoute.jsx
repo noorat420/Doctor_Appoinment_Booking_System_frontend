@@ -1,24 +1,24 @@
 import { Navigate } from "react-router-dom";
+import { getCurrentUser, logout, PORTAL_HOME, PORTAL_LOGIN } from "../services/authService";
 
+/**
+ * - No / expired token → that portal's own sign-in screen.
+ * - Signed in with the other role → back to *their* portal home
+ *   (a patient can never land on a doctor page, and vice versa).
+ */
 function ProtectedRoute({ children, allowedRole }) {
-  const token = localStorage.getItem("token");
+  const user = getCurrentUser();
 
-  if (!token) {
-    return <Navigate to="/login" replace />;
+  if (!user) {
+    logout(); // clear an expired/garbled token
+    return <Navigate to={PORTAL_LOGIN[allowedRole] || "/login"} replace />;
   }
 
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    const role = payload.role;
-
-    if (allowedRole && role !== allowedRole) {
-      return <Navigate to="/login" replace />;
-    }
-
-    return children;
-  } catch (err) {
-    return <Navigate to="/login" replace />;
+  if (allowedRole && user.role !== allowedRole) {
+    return <Navigate to={PORTAL_HOME[user.role] || "/login"} replace />;
   }
+
+  return children;
 }
 
 export default ProtectedRoute;
