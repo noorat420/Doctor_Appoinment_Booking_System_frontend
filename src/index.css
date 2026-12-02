@@ -1,76 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
 
-:root {
-  --primary: #7C3AED;
-  --primary-dark: #5B21B6;
-  --primary-light: #A78BFA;
+/* Design tokens — palette from design/reference-home.jpg (ProHealth-style blue). */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Brand blue */
+  --color-primary-50: #f0f6fd;
+  --color-primary-100: #dceaf9;
+  --color-primary-200: #bcd6f2;
+  --color-primary-300: #8ebbe8;
+  --color-primary-400: #5c98da;
+  --color-primary-500: #3a7bcc;
+  --color-primary-600: #2b63ad;
+  --color-primary-700: #254f8b;
+  --color-primary-800: #234470;
+  --color-primary-900: #1f3a5c;
+  --color-primary-950: #14253d;
+
+  /* Text (navy from the reference) */
+  --color-ink: #1d3550;
+  --color-ink-muted: #607389;
+  --color-ink-subtle: #8a9aae;
+
+  /* App canvas */
+  --color-canvas: #f5f8fc;
+
+  /* Doctor portal: clinical slate (Tailwind's slate-* also available) */
+  --color-clinic: #0f172a;
+  --color-clinic-soft: #1e293b;
+
+  /* Status */
+  --color-success: #12a150;
+  --color-success-soft: #e3f8ec;
+  --color-warn: #d97706;
+  --color-warn-soft: #fef4e2;
+  --color-danger: #dc3545;
+  --color-danger-soft: #fdecee;
+
+  /* Slot states (matrix + chips) */
+  --color-slot-available: #12a150;
+  --color-slot-booked: #3a7bcc;
+  --color-slot-blocked: #94a3b8;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 32px -14px rgb(29 53 80 / 0.14);
+  --shadow-elevated: 0 2px 6px rgb(16 24 40 / 0.05), 0 24px 56px -20px rgb(29 53 80 / 0.28);
+  --shadow-glow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 24px -10px rgb(58 123 204 / 0.55);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #F3F0FF;
-}
-
-
-.sidebar {
-  background: linear-gradient(180deg, #7C3AED 0%, #5B21B6 100%);
-}
-
-
-.spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid rgba(124, 58, 237, 0.2);
-  border-top-color: #7C3AED;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-
-.avatar-gradient {
-  background: linear-gradient(135deg, #A78BFA, #7C3AED);
-}
-
-
-.card-hover {
-  transition: all 0.2s ease;
-  border: 2px solid transparent;
-}
-
-.card-hover:hover {
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  border-color: rgba(124, 58, 237, 0.2);
-}
-
-
-.slot-card {
-  padding: 16px;
-  background: #F5F3FF;
-  border: 2px solid #EDE9FE;
-  border-radius: 8px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.slot-card:hover {
-  background: #EDE9FE;
-  border-color: #7C3AED;
-}
-
-
-@media (max-width: 768px) {
-  .main-content {
-    padding-top: 76px !important;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-screen bg-canvas font-sans text-ink antialiased;
+    /* Soft blue glows, echoing the reference design's background shapes. */
+    background-image:
+      radial-gradient(48rem 32rem at 100% -10%, rgb(58 123 204 / 0.10), transparent 60%),
+      radial-gradient(40rem 28rem at -10% 110%, rgb(58 123 204 / 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  ::selection {
+    @apply bg-primary-200 text-primary-950;
   }
 }
