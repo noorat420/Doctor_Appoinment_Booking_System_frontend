@@ -36,8 +36,7 @@ const TABS = [
 
 const BADGES = {
   upcoming: { tone: "success", label: "Confirmed" },
-  // The backend doesn't track attendance, so don't claim "completed".
-  past: { tone: "neutral", label: "Past" },
+  past: { tone: "info", label: "Completed" },
   cancelled: { tone: "danger", label: "Cancelled" },
 };
 
@@ -71,9 +70,11 @@ function AppointmentRow({ appt, tab, onCancel }) {
       <div className="flex items-center gap-3 self-end sm:self-auto">
         <Badge tone={BADGES[tab].tone}>{BADGES[tab].label}</Badge>
         {tab === "upcoming" ? (
-          <Button variant="danger-soft" size="sm" onClick={() => onCancel(appt)}>
-            Cancel
-          </Button>
+          appt.can_cancel !== false && (
+            <Button variant="danger-soft" size="sm" onClick={() => onCancel(appt)}>
+              Cancel
+            </Button>
+          )
         ) : (
           appt.doctor_id && (
             <Link
@@ -119,7 +120,7 @@ function MyAppointments() {
     setCancelling(true);
     try {
       await cancelAppointment(toCancel.appointment_id);
-      toast.success("The doctor has been notified and the time is free again.", {
+      toast.success("The clinic has been notified and the time is free again.", {
         title: "Appointment cancelled",
       });
       setToCancel(null);

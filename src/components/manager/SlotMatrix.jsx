@@ -19,7 +19,7 @@ export function MatrixLegend() {
   const items = [
     ["available", "Open — click to block"],
     ["blocked", "Blocked — click to reopen"],
-    ["booked", "Booked by a patient"],
+    ["booked", "Booked — cancel from Appointments"],
   ];
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">

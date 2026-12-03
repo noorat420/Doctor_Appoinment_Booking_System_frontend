@@ -6,7 +6,7 @@ import { needsCall, whatsappProblem } from "../../lib/whatsapp";
 
 // Patients are messaged on WhatsApp when they book and when an appointment is cancelled
 // (doctors are never messaged). When that message couldn't reach the patient, the API
-// sets whatsapp.needs_call and the clinic should phone them instead.
+// sets whatsapp.needs_call and the clinic manager should phone them instead.
 
 const callReason = (a) =>
   a.whatsapp?.kind === "cancellation" ? "Tell them it's cancelled" : "Confirm the booking";

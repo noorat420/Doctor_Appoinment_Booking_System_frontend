@@ -34,13 +34,11 @@ export const login = async (email, password, portal) => {
   return { token, role };
 };
 
+/** Public sign-up is patients only (doctors are added by a manager; managers by the operator CLI). */
 export const registerPatient = async ({ name, email, password, phone }) => {
-  // Legacy endpoint still expects `role`; always "patient" from the public form.
-  const res = await api.post("/auth/register", { name, email, password, phone, role: "patient" });
+  const res = await api.post("/auth/register", { name, email, password, phone });
   return res.data;
 };
-
-// Doctor sign-up lives in doctorService.js (doctor-only chunk).
 
 export const logout = () => clearToken();
 

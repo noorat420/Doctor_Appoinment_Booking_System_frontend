@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { normalizePhone, PHONE_ERROR } from "../lib/phone";
 
-// Shared field rules (also used by schemas/doctorAuth.js).
+// Shared field rules (also used by schemas/manager.js).
 export const emailField = z
   .string()
   .trim()

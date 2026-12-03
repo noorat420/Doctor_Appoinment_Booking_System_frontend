@@ -154,6 +154,7 @@ export function Badge({ tone = "neutral", dot = true, className, children }) {
 // Appointment + slot statuses → badge tone.
 const statusTones = {
   booked: "success",
+  scheduled: "success",
   available: "success",
   completed: "info",
   cancelled: "danger",
