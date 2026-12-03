@@ -1,170 +1,130 @@
-# DocAppointment - Frontend
+# DocAppointment – Frontend
 
-A modern appointment booking system for doctors and patients built with React and Vite.
+React web app for a clinic appointment system. It has three separate portals: **patients** find a doctor and book a time, the **clinic manager** runs doctors, schedules and every booking, and **doctors** see their own upcoming appointments.
+
+Backend API: [Doctor_Appoinment_Booking_System_backend](https://github.com/noorat420/Doctor_Appoinment_Booking_System_backend)
 
 ## Features
 
-### For Patients
-- 🔍 Browse available doctors with their specializations
-- 📅 View doctor availability slots
-- ✅ Book appointments with preferred doctors
-- 📋 View and manage booked appointments
-- ❌ Cancel appointments
+### Public site
+- Landing page with specialties, how booking works, and sign-in / sign-up links
+- Patient sign-up with name, email, mobile (WhatsApp) number and password
 
-### For Doctors
-- 📊 Dashboard to manage appointments
-- ⏰ Create and manage availability slots
-- ✅ Confirm or reject appointment requests
-- 👤 Update profile (designation & specialization)
-- 🗑️ Delete account (for non-practicing doctors)
+### Patient portal (`/patient`)
+- **Home:** greeting, next appointment, doctor search
+- **Find a doctor:** search by name or specialty, filter by care area
+- **Doctor page:** profile header (designation, specialty, qualifications, about), next available time, and a two-step picker (date strip, then morning / afternoon / evening times)
+- **Booking:** confirm dialog, then a success screen saying whether the WhatsApp confirmation is on its way
+- **My appointments:** upcoming and past visits, cancel upcoming ones
+- **Profile:** account details and the WhatsApp number used for confirmations
 
-## Tech Stack
+### Doctor portal (`/doctor`)
+- Opens on **today's** appointments, with the next patient highlighted
+- 31-day date strip (today + 30 days) showing booking counts per day, previous/next-day buttons and a date picker
+- Read-only and refreshes every minute; schedule changes go through the clinic manager
 
-- **React 18** - UI library
-- **Vite** - Build tool
-- **React Router** - Client-side routing
-- **Axios** - HTTP client
-- **CSS3** - Custom styling with CSS variables
+### Manager portal (`/manager`)
+- **Appointments:** every booking across all doctors; filter by doctor, date and status; book for a patient; cancel any booking; see patients who couldn't be reached on WhatsApp and need a call
+- **Doctors:** add and edit doctors (login, designation, specialty, qualifications, about, WhatsApp number), activate and deactivate
+- **Schedule & slots:** weekly slot grid per doctor, bulk slot generator (date range, weekdays, hours, slot length, break), block or reopen single slots or a whole day
 
-## Getting Started
+### Every portal
+- Separate sign-in per role; signing in with the wrong role's account is refused
+- Show/hide toggle on password fields
+- **Forgot password:** a 6-digit code is sent to the account's WhatsApp number, then the user sets a new password in the same dialog
+- Times in 12-hour format (e.g. 2:30 PM); dates and times are the clinic's local time, whatever the browser's timezone
+- Session-expiry handling, form validation that matches the API's rules, toasts, skeleton loaders, page transitions, responsive layouts with a bottom nav on mobile
 
-### Prerequisites
+## Tech stack
+- **React 19** with **Vite 7**
+- **React Router 7** (lazy-loaded portal per role)
+- **Tailwind CSS 4**
+- **Framer Motion** for transitions
+- **React Hook Form** + **Zod** for forms and validation
+- **Axios** with auth and error-normalising interceptors
 
-- Node.js 18+ 
-- npm or yarn
+## Getting started
 
-### Installation
+Requires Node.js 18+ and the backend running locally (default `http://127.0.0.1:5000`).
 
-1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd frontend
-```
-
-2. Install dependencies:
-```bash
+git clone https://github.com/noorat420/Doctor_Appoinment_Booking_System_frontend.git
+cd Doctor_Appoinment_Booking_System_frontend
 npm install
+npm run dev            # http://localhost:5173
 ```
 
-3. Create environment file:
-```bash
-# Create .env file in the root directory
-touch .env
-```
+Optional `.env`:
 
-4. Add environment variables to `.env`:
 ```env
 VITE_API_URL=http://127.0.0.1:5000
+VITE_CLINIC_TIMEZONE=Asia/Kolkata
 ```
 
-### Development
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | ESLint |
 
-Run the development server:
-```bash
-npm run dev
-```
+### First run
+1. On the backend, create a manager: `flask --app app create-manager --name "…" --email … --phone …`
+2. Sign in at `/manager/login`, add a doctor, then create slots under **Schedule & slots**.
+3. Sign up as a patient at `/register` and book one of those slots.
+4. Sign in as the doctor at `/doctor/login` to see the booking.
 
-The app will be available at `http://localhost:5173`
+## Routes
 
-### Production Build
+| Path | Page |
+|---|---|
+| `/` | Landing page (signed-in users go to their portal) |
+| `/login`, `/register` | Patient sign-in and sign-up |
+| `/patient/home`, `/patient/doctors`, `/patient/doctors/:id`, `/patient/appointments`, `/patient/profile` | Patient portal |
+| `/doctor/login`, `/doctor/today` | Doctor portal |
+| `/manager/login`, `/manager/appointments`, `/manager/doctors`, `/manager/schedule` | Manager portal |
 
-Build for production:
-```bash
-npm run build
-```
-
-Preview production build:
-```bash
-npm run preview
-```
-
-## Project Structure
-
-```
-frontend/
-├── public/
-├── src/
-│   ├── api/
-│   │   └── axios.js          # Axios instance with interceptors
-│   ├── components/
-│   │   └── DashboardLayout.jsx  # Main layout with sidebar
-│   ├── pages/
-│   │   ├── Login.jsx
-│   │   ├── Register.jsx
-│   │   ├── doctor/
-│   │   │   ├── Appointments.jsx
-│   │   │   ├── ManageSlots.jsx
-│   │   │   └── Profile.jsx
-│   │   └── patient/
-│   │       ├── DoctorsList.jsx
-│   │       └── MyAppointments.jsx
-│   ├── routes/
-│   │   └── ProtectedRoute.jsx   # Auth guard component
-│   ├── services/
-│   │   ├── authService.js       # Authentication API
-│   │   ├── appointmentService.js
-│   │   ├── doctorService.js
-│   │   └── patientService.js
-│   ├── App.jsx
-│   ├── index.css               # Global styles
-│   └── main.jsx
-├── .env                        # Environment variables (not in git)
-├── .gitignore
-├── index.html
-├── package.json
-└── vite.config.js
-```
-
-## Environment Variables
+## Environment variables
 
 | Variable | Description | Default |
-|----------|-------------|---------|
-| `VITE_API_URL` | Backend API URL | `https://appointment-booking-api-fpmy.onrender.com` |
+|---|---|---|
+| `VITE_API_URL` | Backend base URL, no trailing slash | `http://127.0.0.1:5000` |
+| `VITE_CLINIC_TIMEZONE` | Clinic timezone; must match the backend's `CLINIC_TIMEZONE` | `Asia/Kolkata` |
 
-## API Endpoints
+These are read when the app is **built**: after changing them on Vercel, redeploy.
 
-The frontend communicates with the following backend endpoints:
+## Deployment (Vercel)
 
-### Authentication
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - User login
-- `GET /auth/me` - Get current user profile
+1. Import the repository in Vercel (framework preset: Vite).
+2. Set `VITE_API_URL` to the backend URL, e.g. `https://<service>.onrender.com`.
+3. Deploy. `vercel.json` rewrites every path to `index.html` so deep links work.
+4. Add the Vercel URL to the backend's `CORS_ORIGINS`.
 
-### Patient
-- `GET /patient/doctors` - List all doctors
-- `GET /patient/doctors/:id/availability` - Get doctor's available slots
+The free Render backend sleeps when idle; the first request after a quiet spell can take up to a minute.
 
-### Doctor
-- `GET /doctor/profile` - Get doctor profile
-- `POST /doctor/profile` - Update doctor profile
-- `POST /doctor/availability` - Create availability slot
-- `DELETE /doctor/account` - Delete doctor account
+## Project layout
 
-### Appointments
-- `POST /appointments` - Book appointment
-- `GET /appointments` - Get user's appointments
-- `PATCH /appointments/:id` - Update appointment status
-
-## Deployment
-
-### Vercel
-
-1. Push your code to GitHub
-2. Import project in Vercel
-3. Set environment variables:
-   - `VITE_API_URL` = Your backend URL
-4. Deploy!
-
-### Netlify
-
-1. Push your code to GitHub
-2. Import project in Netlify
-3. Build command: `npm run build`
-4. Publish directory: `dist`
-5. Set environment variables in site settings
-6. Deploy!
+```
+src/
+├── app/            router, animated outlet
+├── api/            axios instance (token, error normalisation, session expiry)
+├── portals/
+│   ├── public/     landing, patient sign-in and sign-up
+│   ├── patient/    layout, nav, pages (home, doctors, doctor detail, appointments, profile)
+│   ├── doctor/     layout, sign-in, schedule page
+│   └── manager/    layout, sign-in, pages (appointments, doctors, schedule)
+├── components/
+│   ├── ui/         buttons, cards, inputs, password input, badges, toasts…
+│   ├── auth/       login, register and forgot-password forms
+│   ├── patient/    doctor card, specialty filter, slot picker
+│   └── manager/    doctor form, booking dialog, slot grid, bulk slot form, WhatsApp status
+├── services/       API calls per area (auth, patient, doctor, manager, appointments)
+├── schemas/        Zod schemas (mirror the API's validation)
+├── lib/            time (clinic timezone, 12-hour formatting), auth/session, phone, specialties
+├── hooks/          useCurrentUser
+└── routes/         ProtectedRoute (role guard)
+```
 
 ## License
 
 MIT
-3xdew
