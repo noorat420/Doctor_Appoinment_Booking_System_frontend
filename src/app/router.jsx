@@ -5,8 +5,9 @@ import { getCurrentUser, PORTAL_HOME } from "../services/authService";
 
 // Each portal is a separate chunk, loaded only when visited:
 //  - /patient/*  → portals/patient/routes.jsx
-//  - /doctor/*   → portals/doctor/routes.jsx (incl. clinician sign-in/up)
-// The main bundle knows nothing about doctor screens beyond the "/doctor" prefix.
+//  - /doctor/*   → portals/doctor/routes.jsx  (sign-in + read-only "today" view)
+//  - /manager/*  → portals/manager/routes.jsx (sign-in + clinic operations)
+// The main bundle knows nothing about staff screens beyond their URL prefixes.
 // Auth screens are lazy too: they share one chunk with the form libraries (RHF + Zod),
 // keeping those out of the main bundle.
 const Landing = lazy(() => import("../portals/public/Landing"));
@@ -14,6 +15,7 @@ const PatientLogin = lazy(() => import("../portals/public/PatientLogin"));
 const PatientRegister = lazy(() => import("../portals/public/PatientRegister"));
 const PatientRoutes = lazy(() => import("../portals/patient/routes"));
 const DoctorRoutes = lazy(() => import("../portals/doctor/routes"));
+const ManagerRoutes = lazy(() => import("../portals/manager/routes"));
 
 function PageLoader() {
   return (
@@ -50,6 +52,7 @@ export function AppRouter() {
           {/* Portals */}
           <Route path="/patient/*" element={<PatientRoutes />} />
           <Route path="/doctor/*" element={<DoctorRoutes />} />
+          <Route path="/manager/*" element={<ManagerRoutes />} />
 
           <Route path="*" element={<RootRedirect />} />
         </Routes>

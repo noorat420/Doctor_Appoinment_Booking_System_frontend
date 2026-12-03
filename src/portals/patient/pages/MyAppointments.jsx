@@ -14,7 +14,7 @@ import {
   SearchIcon,
 } from "../../../components/icons";
 import { splitAppointments } from "../../../lib/appointments";
-import { formatLongDate, relativeDay } from "../../../lib/time";
+import { formatLongDate, formatTime, formatTimeRange, relativeDay } from "../../../lib/time";
 
 const TABS = [
   {
@@ -36,8 +36,7 @@ const TABS = [
 
 const BADGES = {
   upcoming: { tone: "success", label: "Confirmed" },
-  // The backend doesn't track attendance, so don't claim "completed".
-  past: { tone: "neutral", label: "Past" },
+  past: { tone: "info", label: "Completed" },
   cancelled: { tone: "danger", label: "Cancelled" },
 };
 
@@ -62,7 +61,7 @@ function AppointmentRow({ appt, tab, onCancel }) {
             {soon ? <span className="font-semibold text-primary-600">{when}</span> : when}
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
-              {appt.start_time} – {appt.end_time}
+              {formatTimeRange(appt.start_time, appt.end_time)}
             </span>
           </p>
         </div>
@@ -71,9 +70,11 @@ function AppointmentRow({ appt, tab, onCancel }) {
       <div className="flex items-center gap-3 self-end sm:self-auto">
         <Badge tone={BADGES[tab].tone}>{BADGES[tab].label}</Badge>
         {tab === "upcoming" ? (
-          <Button variant="danger-soft" size="sm" onClick={() => onCancel(appt)}>
-            Cancel
-          </Button>
+          appt.can_cancel !== false && (
+            <Button variant="danger-soft" size="sm" onClick={() => onCancel(appt)}>
+              Cancel
+            </Button>
+          )
         ) : (
           appt.doctor_id && (
             <Link
@@ -119,7 +120,7 @@ function MyAppointments() {
     setCancelling(true);
     try {
       await cancelAppointment(toCancel.appointment_id);
-      toast.success("The doctor has been notified and the time is free again.", {
+      toast.success("The clinic has been notified and the time is free again.", {
         title: "Appointment cancelled",
       });
       setToCancel(null);
@@ -241,7 +242,7 @@ function MyAppointments() {
         title="Cancel this appointment?"
         message={
           toCancel
-            ? `Dr. ${toCancel.doctor_name} · ${formatLongDate(toCancel.date)} at ${toCancel.start_time}. The time will be released and we'll confirm the cancellation on WhatsApp.`
+            ? `Dr. ${toCancel.doctor_name} · ${formatLongDate(toCancel.date)} at ${formatTime(toCancel.start_time)}. The time will be released and we'll confirm the cancellation on WhatsApp.`
             : ""
         }
         type="danger"

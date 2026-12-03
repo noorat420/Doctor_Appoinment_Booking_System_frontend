@@ -1,6 +1,6 @@
-import { ClockIcon, LockIcon, UsersIcon } from "../../../components/icons";
+import { CalendarIcon, ClockIcon, LockIcon } from "../../../components/icons";
 
-// Look & copy for the clinician sign-in screens. Lives in the doctor chunk so
+// Look & copy for the clinician sign-in screen. Lives in the doctor chunk so
 // none of it ships to patients.
 export const doctorAuthTheme = {
   panel: "bg-slate-950",
@@ -11,11 +11,11 @@ export const doctorAuthTheme = {
   canvas: "bg-slate-50",
   logo: "bg-slate-900 ring-1 ring-slate-700",
   tag: "Clinician portal",
-  headline: "Your practice, organised.",
-  lead: "Manage your schedule, open availability and keep track of every patient visit.",
+  headline: "Your day, at a glance.",
+  lead: "Today's appointments in order — the clinic team takes care of scheduling.",
   features: [
-    { Icon: ClockIcon, title: "Control your availability", text: "Open, block and manage slots in a few clicks." },
-    { Icon: UsersIcon, title: "Every patient, one view", text: "Upcoming and past appointments at a glance." },
-    { Icon: LockIcon, title: "Restricted access", text: "Invitation-only. Patient accounts can't sign in here." },
+    { Icon: CalendarIcon, title: "Today's list", text: "Every visit booked with you today, in time order." },
+    { Icon: ClockIcon, title: "Always current", text: "Refreshes on its own as the clinic makes changes." },
+    { Icon: LockIcon, title: "Staff only", text: "Accounts are issued by your clinic manager." },
   ],
 };

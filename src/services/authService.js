@@ -34,13 +34,26 @@ export const login = async (email, password, portal) => {
   return { token, role };
 };
 
+/** Public sign-up is patients only (doctors are added by a manager; managers by the operator CLI). */
 export const registerPatient = async ({ name, email, password, phone }) => {
-  // Legacy endpoint still expects `role`; always "patient" from the public form.
-  const res = await api.post("/auth/register", { name, email, password, phone, role: "patient" });
+  const res = await api.post("/auth/register", { name, email, password, phone });
   return res.data;
 };
 
-// Doctor sign-up lives in doctorService.js (doctor-only chunk).
+/**
+ * Forgot password, step 1: ask for a 6-digit code on WhatsApp. Always resolves with the same
+ * generic message (the API never reveals whether the account exists).
+ */
+export const requestPasswordReset = async (email, portal) => {
+  const res = await api.post("/auth/password/forgot", { email, portal });
+  return res.data.message;
+};
+
+/** Forgot password, step 2: code + new password. 400 with err.fields.code if the code is wrong/expired. */
+export const resetPassword = async ({ email, portal, code, password }) => {
+  const res = await api.post("/auth/password/reset", { email, portal, code, password });
+  return res.data.message;
+};
 
 export const logout = () => clearToken();
 

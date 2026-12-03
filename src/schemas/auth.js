@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { normalizePhone, PHONE_ERROR } from "../lib/phone";
 
-// Shared field rules (also used by schemas/doctorAuth.js).
+// Shared field rules (also used by schemas/manager.js).
 export const emailField = z
   .string()
   .trim()
@@ -34,6 +34,20 @@ export const phoneField = z
   .refine((v) => normalizePhone(v) !== null, PHONE_ERROR);
 
 export const phoneSchema = z.object({ phone: phoneField });
+
+// Optional mobile (doctors): blank = none.
+export const optionalPhoneField = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || normalizePhone(v) !== null, PHONE_ERROR);
+
+// Forgot password (all portals).
+export const forgotEmailSchema = z.object({ email: emailField });
+
+export const resetPasswordSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  password: newPasswordField,
+});
 
 export const patientRegisterSchema = z.object({
   name: nameField,

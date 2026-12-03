@@ -99,7 +99,7 @@ function Preview({ values, parsed }) {
       )}
 
       <p className="mt-5 text-xs leading-relaxed text-ink-subtle">
-        Times that overlap slots you already have are skipped, and today&apos;s past times are left
+        Times that overlap the doctor&apos;s existing slots are skipped, and today&apos;s past times are left
         out — the server applies the same rules.
       </p>
     </div>
@@ -107,7 +107,7 @@ function Preview({ values, parsed }) {
 }
 
 /**
- * POST /doctor/slots/bulk form. The server regenerates the slots itself;
+ * POST /manager/doctors/:id/slots/bulk form. The server regenerates the slots itself;
  * the preview here just mirrors its rules. `onSubmit(values)` must return the API result.
  */
 function BulkSlotForm({ onSubmit }) {

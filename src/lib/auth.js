@@ -7,8 +7,8 @@
 const TOKEN_KEY = "token";
 
 // Where each portal's sign-in screen and home live.
-export const PORTAL_LOGIN = { patient: "/login", doctor: "/doctor/login" };
-export const PORTAL_HOME = { patient: "/patient/home", doctor: "/doctor/agenda" };
+export const PORTAL_LOGIN = { patient: "/login", doctor: "/doctor/login", manager: "/manager/login" };
+export const PORTAL_HOME = { patient: "/patient/home", doctor: "/doctor/today", manager: "/manager/appointments" };
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token);
@@ -33,7 +33,7 @@ export const isExpired = (token = getToken(), skewSeconds = 10) => {
   return payload.exp * 1000 <= Date.now() + skewSeconds * 1000;
 };
 
-/** "patient" | "doctor" from the stored token — even an expired one (used to pick a login page). */
+/** "patient" | "doctor" | "manager" from the stored token — even an expired one (used to pick a login page). */
 export const getRole = (token = getToken()) => decodeToken(token)?.role ?? null;
 
 /** { id, role } from a valid, unexpired token — otherwise null. */

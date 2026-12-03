@@ -117,9 +117,22 @@ export const dateParts = (iso) => ({
   weekday: fmt(iso, { weekday: "long" }),
 });
 
-/** "Thu, 3 Dec · 14:30" (or "… · 14:30 – 15:00" with an end time). */
+/**
+ * Display a "HH:MM" (24h, as stored/sent by the API) in 12-hour form: "14:30" → "2:30 PM".
+ * Display only — keep comparing/sending the 24h strings.
+ */
+export const formatTime = (hhmm) => {
+  if (!isTime(hhmm)) return hhmm ?? "";
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+
+/** "9:00 AM – 9:30 AM" */
+export const formatTimeRange = (start, end) => `${formatTime(start)} – ${formatTime(end)}`;
+
+/** "Thu, 3 Dec · 2:30 PM" (or "… · 2:30 PM – 3:00 PM" with an end time). */
 export const formatSlot = (iso, start, end) =>
-  `${formatDay(iso)} · ${start}${end ? ` – ${end}` : ""}`;
+  `${formatDay(iso)} · ${formatTime(start)}${end ? ` – ${formatTime(end)}` : ""}`;
 
 /** "Today" / "Tomorrow" / "Thu, 3 Dec". */
 export const relativeDay = (iso) => {

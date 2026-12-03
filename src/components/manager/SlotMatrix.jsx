@@ -1,5 +1,5 @@
 import { Spinner } from "../ui";
-import { clinicToday, dateParts, isPastSlot, WEEKDAYS, weekDates } from "../../lib/time";
+import { clinicToday, dateParts, formatTime, isPastSlot, WEEKDAYS, weekDates } from "../../lib/time";
 
 // Status → cell style. Booked = blue (read-only), available = green, blocked = grey hatched.
 const CELL = {
@@ -19,7 +19,7 @@ export function MatrixLegend() {
   const items = [
     ["available", "Open — click to block"],
     ["blocked", "Blocked — click to reopen"],
-    ["booked", "Booked by a patient"],
+    ["booked", "Booked — cancel from Appointments"],
   ];
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
@@ -46,8 +46,8 @@ function Cell({ slot, pending, onToggle }) {
   const name = slot.patient_name;
   const label =
     slot.status === "booked"
-      ? `${slot.start_time} booked${name ? ` by ${name}` : ""}`
-      : `${slot.start_time} ${LABEL[slot.status].toLowerCase()}${past ? " (past)" : ""}`;
+      ? `${formatTime(slot.start_time)} booked${name ? ` by ${name}` : ""}`
+      : `${formatTime(slot.start_time)} ${LABEL[slot.status].toLowerCase()}${past ? " (past)" : ""}`;
 
   const base = `flex h-11 w-full items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-semibold ring-1 transition-colors ${CELL[slot.status] || CELL.blocked}`;
 
@@ -142,7 +142,7 @@ function SlotMatrix({ weekStart, slots, pending, onToggle, onBlockDay }) {
                 role="rowheader"
                 className="sticky left-0 z-10 flex h-11 items-center bg-white pr-2 text-xs font-semibold text-ink-muted tabular-nums"
               >
-                {time}
+                {formatTime(time)}
               </div>
               {days.map((iso) => {
                 const slot = byKey.get(`${iso}|${time}`);

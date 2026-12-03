@@ -14,7 +14,7 @@ import {
 import { useCurrentUser } from "../../../hooks/useCurrentUser";
 import { splitAppointments } from "../../../lib/appointments";
 import { FEATURED_SPECIALTIES } from "../../../lib/specialties";
-import { clinicNowTime, dateParts, relativeDay } from "../../../lib/time";
+import { clinicNowTime, dateParts, formatTime, relativeDay } from "../../../lib/time";
 
 const greeting = () => {
   const hour = Number(clinicNowTime().slice(0, 2));
@@ -86,7 +86,7 @@ function NextAppointmentCard({ loading, next, moreCount }) {
           <p className="truncate text-lg font-semibold text-white">Dr. {next.doctor_name}</p>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-primary-100">
             <ClockIcon className="size-4" />
-            {relativeDay(next.date)} · {next.start_time}
+            {relativeDay(next.date)} · {formatTime(next.start_time)}
           </p>
         </div>
       </div>

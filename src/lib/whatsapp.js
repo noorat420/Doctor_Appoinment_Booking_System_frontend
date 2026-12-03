@@ -1,7 +1,7 @@
 import { isPastSlot } from "./time";
 
-// Helpers for the doctor portal's WhatsApp status display (components/doctor/WhatsAppStatus.jsx).
-// Shape from GET /appointments/doctor: whatsapp = { kind, status, error_code, needs_call } | null.
+// Helpers for the manager portal's WhatsApp status display (components/manager/WhatsAppStatus.jsx).
+// Shape from GET /manager/appointments: whatsapp = { kind, status, error_code, needs_call } | null.
 
 const NOT_ON_WHATSAPP = "63003";
 

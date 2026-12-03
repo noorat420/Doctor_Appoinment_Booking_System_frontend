@@ -8,7 +8,6 @@ import {
   CheckIcon,
   ClockIcon,
   HeartIcon,
-  MailIcon,
   SearchIcon,
   ShieldIcon,
 } from "../../components/icons";
@@ -18,7 +17,6 @@ import { FEATURED_SPECIALTIES } from "../../lib/specialties";
 
 const HIGHLIGHTS = [
   { value: "Real-time", label: "Live doctor availability", Icon: BoltIcon },
-  { value: "Instant", label: "Email confirmation", Icon: MailIcon },
   { value: "Free", label: "Cancellation any time", Icon: ShieldIcon },
   { value: "24/7", label: "Online booking", Icon: ClockIcon },
 ];
@@ -49,7 +47,7 @@ function Brand({ light = false }) {
 
 // Illustrative booking UI for the hero (static, decorative).
 function HeroMockup() {
-  const times = ["09:30", "10:00", "11:30", "14:00", "15:30", "16:00"];
+  const times = ["9:30 AM", "10:00 AM", "11:30 AM", "2:00 PM", "3:30 PM", "4:00 PM"];
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-sm">
       <motion.div
@@ -194,7 +192,7 @@ function Landing() {
 
       {/* Glass highlights strip, overlapping the hero */}
       <div className="relative z-10 mx-auto -mt-20 max-w-6xl px-4 sm:px-6 lg:px-8">
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-slate-200/70 shadow-elevated ring-1 ring-slate-900/[0.06] lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-slate-200/70 shadow-elevated ring-1 ring-slate-900/[0.06] sm:grid-cols-3">
           {HIGHLIGHTS.map((h) => (
             <li key={h.label} className="flex flex-col gap-3 bg-white/95 p-5 backdrop-blur sm:flex-row sm:items-center sm:p-6">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-50 text-primary-600">
@@ -219,21 +217,13 @@ function Landing() {
           </p>
         </div>
         <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURED_SPECIALTIES.map((s, i) => (
+          {FEATURED_SPECIALTIES.map((s) => (
             <li key={s.value}>
               <Link
                 to="/register"
-                className={`group flex h-full items-center gap-4 rounded-2xl p-5 ring-1 transition-all hover:-translate-y-0.5 ${
-                  i === 0
-                    ? "bg-primary-600 text-white shadow-glow ring-primary-600"
-                    : "bg-white text-ink ring-primary-100 hover:bg-primary-600 hover:text-white hover:shadow-glow hover:ring-primary-600"
-                }`}
+                className="group flex h-full items-center gap-4 rounded-2xl bg-white p-5 text-ink ring-1 ring-primary-100 transition-all hover:-translate-y-0.5 hover:bg-primary-600 hover:text-white hover:shadow-glow hover:ring-primary-600"
               >
-                <span
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                    i === 0 ? "bg-white/15" : "bg-primary-50 text-primary-600 group-hover:bg-white/15 group-hover:text-white"
-                  }`}
-                >
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-white/15 group-hover:text-white">
                   <s.Icon className="size-6" />
                 </span>
                 <span className="font-semibold">{s.label}</span>

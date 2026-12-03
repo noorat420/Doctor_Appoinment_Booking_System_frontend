@@ -17,61 +17,126 @@ import {
 } from "../../../components/ui";
 import {
   ArrowRightIcon,
+  BoltIcon,
   CalendarIcon,
+  ChatIcon,
   CheckCircleIcon,
   ChevronLeftIcon,
   ClockIcon,
-  MailIcon,
   ShieldIcon,
   UsersIcon,
 } from "../../../components/icons";
-import { addDays, clinicToday, daysBetween, formatLongDate, relativeDay } from "../../../lib/time";
+import { addDays, clinicToday, daysBetween, formatLongDate, formatTime, formatTimeRange, relativeDay } from "../../../lib/time";
 
 const WINDOW_DAYS = 14;
 const MAX_HORIZON_DAYS = 60; // how far ahead "Show later dates" may go
 
-function DoctorHeader({ doctor }) {
+function HeaderStat({ icon, label, value, loading }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-slate-50/80 px-4 py-3 ring-1 ring-slate-900/[0.04]">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary-600 shadow-sm ring-1 ring-slate-900/[0.05]">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold tracking-wide text-ink-subtle uppercase">{label}</p>
+        {loading ? (
+          <Skeleton className="mt-1 h-4 w-20" />
+        ) : (
+          <p className="truncate text-sm font-semibold text-ink">{value}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DoctorHeader({ doctor, slots, slotsLoading }) {
+  const next = slots[0];
+  const openDays = new Set(slots.map((s) => s.date)).size;
   return (
     <Card className="overflow-hidden">
-      <div className="relative h-20 bg-linear-to-br from-primary-500 via-primary-600 to-primary-800 sm:h-24">
-        <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1px)] bg-size-[16px_16px]" />
-      </div>
-      <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-        <div className="-mt-10 flex items-end gap-4">
-          <Avatar name={doctor?.name} fallback="D" className="size-20 text-2xl" />
-          {doctor?.designation && (
-            <Badge tone="info" dot={false} className="mb-1">
-              {doctor.designation}
-            </Badge>
-          )}
+      <div className="relative bg-linear-to-br from-[#123a6b] via-primary-700 to-primary-500 px-5 pt-6 pb-16 sm:px-7">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.1)_1px,transparent_1px)] bg-size-[18px_18px]" />
+        <div className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-sky-300/25 blur-3xl" />
+        <div className="relative flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/20">
+            <span className="size-1.5 rounded-full bg-emerald-300" />
+            Accepting online bookings
+          </span>
         </div>
-        {doctor ? (
-          <>
-            <h1 className="mt-4 text-2xl font-bold text-ink">Dr. {doctor.name}</h1>
-            <p className="mt-0.5 text-[15px] text-ink-muted">
-              {doctor.specialization || "General Practitioner"}
-            </p>
-          </>
-        ) : (
-          <div className="mt-4 space-y-2">
-            <Skeleton className="h-7 w-52" />
-            <Skeleton className="h-4 w-32" />
+      </div>
+
+      <div className="relative px-5 pb-6 sm:px-7">
+        {/* Only the avatar overlaps the banner; the name sits fully below it on the white card. */}
+        <div className="flex flex-col">
+          <Avatar name={doctor?.name} fallback="D" className="-mt-12 size-24 text-3xl shadow-elevated" />
+          <div className="mt-4 min-w-0">
+            {doctor ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-bold text-ink sm:text-[26px]">Dr. {doctor.name}</h1>
+                  {doctor.designation && (
+                    <Badge tone="info" dot={false}>
+                      {doctor.designation}
+                    </Badge>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[15px] font-medium text-primary-700">
+                  {doctor.specialization || "General Practitioner"}
+                </p>
+                {doctor.qualifications && (
+                  <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Qualifications">
+                    {doctor.qualifications
+                      .split(",")
+                      .map((q) => q.trim())
+                      .filter(Boolean)
+                      .map((q, i) => (
+                        <li
+                          key={`${i}-${q}`}
+                          className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700"
+                        >
+                          {q}
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <div className="space-y-2">
+                <Skeleton className="h-7 w-52" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
+          <HeaderStat
+            icon={<BoltIcon className="size-[18px]" />}
+            label="Next available"
+            loading={slotsLoading}
+            value={next ? `${relativeDay(next.date)}, ${formatTime(next.start_time)}` : "No open times"}
+          />
+          <HeaderStat
+            icon={<CalendarIcon className="size-[18px]" />}
+            label="Open times"
+            loading={slotsLoading}
+            value={`${slots.length} across ${openDays} ${openDays === 1 ? "day" : "days"}`}
+          />
+          <HeaderStat
+            icon={<ShieldIcon className="size-[18px]" />}
+            label="Cancellation"
+            value="Free, any time"
+          />
+        </div>
+
+        {doctor?.about && (
+          <div className="mt-6 border-t border-slate-100 pt-5">
+            <h2 className="text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">
+              About Dr. {doctor.name}
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink-muted">{doctor.about}</p>
           </div>
         )}
-        <ul className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-ink-muted">
-          <li className="flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1.5 text-green-700">
-            <span className="size-1.5 rounded-full bg-success" />
-            Online booking
-          </li>
-          <li className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5">
-            <MailIcon className="size-3.5" />
-            Email confirmation
-          </li>
-          <li className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5">
-            <ShieldIcon className="size-3.5" />
-            Free cancellation
-          </li>
-        </ul>
       </div>
     </Card>
   );
@@ -225,7 +290,7 @@ function DoctorDetail() {
   const canLoadLater =
     windowTo && daysBetween(clinicToday(), windowTo) < MAX_HORIZON_DAYS - 1;
   const selectedLabel = selected
-    ? `${relativeDay(selected.date)} · ${selected.start_time} – ${selected.end_time}`
+    ? `${relativeDay(selected.date)} · ${formatTimeRange(selected.start_time, selected.end_time)}`
     : null;
 
   return (
@@ -240,12 +305,12 @@ function DoctorDetail() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
-          <DoctorHeader doctor={doctor} />
+          <DoctorHeader doctor={doctor} slots={slots} slotsLoading={slotsStatus === "loading"} />
 
           <Card>
             <CardHeader
-              title="Choose a time"
-              description="Times are shown in the clinic's local time."
+              title="Book an appointment"
+              description="All times are in the clinic's local time."
             />
             <div className="px-5 py-5 sm:px-6">
               {slotsStatus === "loading" ? (
@@ -306,32 +371,60 @@ function DoctorDetail() {
 
         {/* Desktop booking summary */}
         <aside className="hidden lg:block">
-          <Card className="sticky top-24 p-6">
-            <h2 className="text-[15px] font-semibold text-ink">Your appointment</h2>
-            <div className="mt-5 space-y-4">
-              <SummaryRow
-                icon={<UsersIcon className="size-[18px]" />}
-                label="Doctor"
-                value={doctor ? `Dr. ${doctor.name}` : "—"}
-              />
-              <SummaryRow
-                icon={<CalendarIcon className="size-[18px]" />}
-                label="Date"
-                value={selected ? formatLongDate(selected.date) : "Pick a date"}
-              />
-              <SummaryRow
-                icon={<ClockIcon className="size-[18px]" />}
-                label="Time"
-                value={selected ? `${selected.start_time} – ${selected.end_time}` : "Pick a time"}
-              />
+          <Card className="sticky top-24 overflow-hidden">
+            <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4">
+              <Avatar name={doctor?.name} fallback="D" className="size-10 text-xs ring-2" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-ink">{doctor ? `Dr. ${doctor.name}` : "—"}</p>
+                <p className="truncate text-xs text-ink-muted">{doctor?.specialization || "General Practitioner"}</p>
+              </div>
             </div>
-            <Button className="mt-6 w-full" disabled={!selected} onClick={() => setConfirmOpen(true)}>
-              Continue
-              <ArrowRightIcon className="size-4" />
-            </Button>
-            <p className="mt-3 text-center text-xs text-ink-subtle">
-              You can cancel any time before the visit.
-            </p>
+            <div className="p-5">
+              <h2 className="text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Your appointment</h2>
+              <AnimatePresence mode="wait" initial={false}>
+                {selected ? (
+                  <motion.div
+                    key={selected.slot_id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.15 }}
+                    className="mt-3 rounded-2xl bg-linear-to-br from-primary-500 to-primary-700 p-4 text-white shadow-glow"
+                  >
+                    <p className="text-xs font-semibold text-primary-100">{relativeDay(selected.date)}</p>
+                    <p className="mt-0.5 text-2xl font-bold tabular-nums">{formatTime(selected.start_time)}</p>
+                    <p className="mt-1 text-xs text-primary-100">
+                      {formatLongDate(selected.date)} · until {formatTime(selected.end_time)}
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="empty"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-3 rounded-2xl border-2 border-dashed border-slate-200 p-4 text-center"
+                  >
+                    <ClockIcon className="mx-auto size-6 text-ink-subtle" />
+                    <p className="mt-1.5 text-sm text-ink-muted">Pick a date and time to continue</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <Button className="mt-5 w-full" disabled={!selected} onClick={() => setConfirmOpen(true)}>
+                Continue
+                <ArrowRightIcon className="size-4" />
+              </Button>
+              <ul className="mt-5 space-y-2.5 text-xs text-ink-muted">
+                <li className="flex items-center gap-2">
+                  <ChatIcon className="size-4 shrink-0 text-primary-500" />
+                  Confirmation on WhatsApp
+                </li>
+                <li className="flex items-center gap-2">
+                  <ShieldIcon className="size-4 shrink-0 text-primary-500" />
+                  Cancel any time before the visit
+                </li>
+              </ul>
+            </div>
           </Card>
         </aside>
       </div>
@@ -381,7 +474,7 @@ function DoctorDetail() {
               <SummaryRow
                 icon={<ClockIcon className="size-[18px]" />}
                 label="Time"
-                value={`${selected.start_time} – ${selected.end_time}`}
+                value={formatTimeRange(selected.start_time, selected.end_time)}
               />
             </div>
             <p className="mt-4 text-sm text-ink-muted">
@@ -414,7 +507,7 @@ function DoctorDetail() {
             <h3 className="mt-5 text-xl font-bold text-ink">You&apos;re booked!</h3>
             <p className="mt-1.5 text-sm text-ink-muted">
               {doctor ? `Dr. ${doctor.name}` : "Your doctor"} ·{" "}
-              {relativeDay(booked.date)} at {booked.start_time}
+              {relativeDay(booked.date)} at {formatTime(booked.start_time)}
             </p>
             <p className="mt-1 text-xs text-ink-subtle">
               {booked.whatsappStatus === "no_number"

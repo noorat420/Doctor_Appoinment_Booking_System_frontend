@@ -24,19 +24,7 @@ const optionalTime = z
 
 const notInPast = (iso) => iso >= clinicToday();
 
-/** Legacy single slot (POST /doctor/availability). */
-export const singleSlotSchema = z
-  .object({
-    date: dateField.refine(notInPast, "Date cannot be in the past"),
-    start_time: timeField,
-    end_time: timeField,
-  })
-  .refine((v) => v.end_time > v.start_time, {
-    path: ["end_time"],
-    message: "Must be after the start time",
-  });
-
-/** POST /doctor/slots/bulk. Field names = API body. */
+/** POST /manager/doctors/:id/slots/bulk. Field names = API body. */
 export const bulkSlotsSchema = z
   .object({
     start_date: dateField,
@@ -84,12 +72,12 @@ export const bulkSlotsSchema = z
     }
   });
 
-/** PATCH /doctor/slots/<id> */
+/** PATCH /manager/slots/<id> */
 export const slotStatusSchema = z.object({
   status: z.enum(["available", "blocked"], "Must be 'available' or 'blocked'"),
 });
 
-/** POST /doctor/slots/block-day */
+/** POST /manager/doctors/:id/slots/block-day */
 export const blockDaySchema = z.object({
   date: dateField.refine(notInPast, "Cannot be in the past"),
 });
