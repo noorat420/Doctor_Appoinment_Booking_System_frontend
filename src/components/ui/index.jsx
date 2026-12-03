@@ -1,7 +1,9 @@
 // Shared UI primitives (Tailwind + Framer Motion).
 // Toasts: ./Toast.jsx + ./toast-context.js · Page transitions: ./PageTransition.jsx
 // Reduced motion is respected globally via <MotionConfig reducedMotion="user"> in main.jsx.
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { EyeIcon, EyeSlashIcon } from "../icons";
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -348,6 +350,26 @@ export function Input({ invalid = false, icon, className, ...props }) {
       className={cx(controlBase, controlState(invalid), "h-11", className)}
       {...props}
     />
+  );
+}
+
+/** Password field with a show/hide toggle. Same props as <Input> (works with RHF's register()). */
+export function PasswordInput({ className, ...props }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <Input {...props} type={visible ? "text" : "password"} className={cx("pr-11", className)} />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        title={visible ? "Hide password" : "Show password"}
+        className="absolute inset-y-0 right-1.5 my-auto flex size-8 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-slate-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:outline-none"
+      >
+        {visible ? <EyeSlashIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
+      </button>
+    </div>
   );
 }
 

@@ -8,7 +8,7 @@ import { useToast } from "../../../components/ui/toast-context";
 import { Avatar, Badge, Button, Card, EmptyState, Input, PageHeader, Select, Skeleton } from "../../../components/ui";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, PlusIcon } from "../../../components/icons";
 import { needsCall } from "../../../lib/whatsapp";
-import { formatDay, formatLongDate, relativeDay } from "../../../lib/time";
+import { formatDay, formatLongDate, formatTime, formatTimeRange, relativeDay } from "../../../lib/time";
 
 const PAGE_SIZE = 25;
 
@@ -128,7 +128,7 @@ function ManagerAppointments() {
     setBooking(false);
     const reached = ["queued", "sent", "delivered", "read"].includes(wa);
     toast.success(
-      `${patient.name} with Dr. ${doctor?.name} · ${relativeDay(slot.date)} at ${slot.start_time}. ${
+      `${patient.name} with Dr. ${doctor?.name} · ${relativeDay(slot.date)} at ${formatTime(slot.start_time)}. ${
         reached ? "Confirmation sent on WhatsApp." : "WhatsApp couldn't be sent — please call the patient."
       }`,
       { title: "Appointment booked" }
@@ -266,7 +266,7 @@ function ManagerAppointments() {
                       </td>
                       <td className="px-3 py-3" title={formatLongDate(a.date)}>
                         <p>{live ? relativeDay(a.date) : formatDay(a.date)}</p>
-                        <p className="text-xs tabular-nums text-ink-subtle">{a.start_time} – {a.end_time}</p>
+                        <p className="text-xs tabular-nums text-ink-subtle">{formatTimeRange(a.start_time, a.end_time)}</p>
                       </td>
                       <td className="px-3 py-3"><StatusCell a={a} /></td>
                       <td className="px-6 py-3 text-right">
@@ -288,7 +288,7 @@ function ManagerAppointments() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-ink">{a.patient_name}</p>
                     <p className="truncate text-xs text-ink-muted">
-                      Dr. {a.doctor_name} · {a.status === "scheduled" ? relativeDay(a.date) : formatDay(a.date)} · {a.start_time}
+                      Dr. {a.doctor_name} · {a.status === "scheduled" ? relativeDay(a.date) : formatDay(a.date)} · {formatTime(a.start_time)}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                       {needsCall(a) && <CallLink phone={a.patient_phone} />}
@@ -339,7 +339,7 @@ function ManagerAppointments() {
         title="Cancel this appointment?"
         message={
           toCancel
-            ? `${toCancel.patient_name} with Dr. ${toCancel.doctor_name} · ${formatLongDate(toCancel.date)} at ${toCancel.start_time}. The patient is told on WhatsApp; the slot reopens if it hasn't started yet.`
+            ? `${toCancel.patient_name} with Dr. ${toCancel.doctor_name} · ${formatLongDate(toCancel.date)} at ${formatTime(toCancel.start_time)}. The patient is told on WhatsApp; the slot reopens if it hasn't started yet.`
             : ""
         }
         type="danger"

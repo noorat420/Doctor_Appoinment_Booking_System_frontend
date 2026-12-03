@@ -2,11 +2,18 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AppModal from "../AppModal";
-import { Button, Field, Input, Select } from "../ui";
-import { LockIcon, MailIcon, UserIcon } from "../icons";
+import { Button, Field, Input, PasswordInput, Select } from "../ui";
+import { LockIcon, MailIcon, PhoneIcon, UserIcon } from "../icons";
 import { DESIGNATIONS, SPECIALIZATIONS, doctorCreateSchema, doctorEditSchema } from "../../schemas/profile";
 
-const EMPTY = { name: "", email: "", password: "", designation: "Dr.", specialization: "General Practitioner" };
+const EMPTY = {
+  name: "", email: "", password: "", designation: "Dr.", specialization: "General Practitioner",
+  qualifications: "", about: "", phone: "",
+};
+
+const textareaClass =
+  "block w-full resize-y rounded-control border bg-white px-4 py-3 text-sm text-ink shadow-xs " +
+  "placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-200 focus:ring-4 focus:outline-none";
 
 /**
  * Create (doctor = null) or edit a doctor profile. `onSave(values)` performs the API call and
@@ -27,7 +34,8 @@ function DoctorFormModal({ show, doctor, onSave, onClose }) {
     reset(
       doctor
         ? { name: doctor.name, email: doctor.email, password: "", designation: doctor.designation || "Dr.",
-            specialization: doctor.specialization || "General Practitioner" }
+            specialization: doctor.specialization || "General Practitioner",
+            qualifications: doctor.qualifications || "", about: doctor.about || "", phone: doctor.phone || "" }
         : EMPTY
     );
   }, [show, doctor, reset]);
@@ -67,6 +75,36 @@ function DoctorFormModal({ show, doctor, onSave, onClose }) {
               {SPECIALIZATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
             </Select>
           </Field>
+          <Field
+            label="Qualifications"
+            htmlFor="doc-qualifications"
+            error={errors.qualifications?.message}
+            hint="Degrees, extra designations and certifications, separated by commas."
+            className="sm:col-span-2"
+          >
+            <Input id="doc-qualifications" placeholder="MBBS, MD (Cardiology), FRCS"
+                   invalid={!!errors.qualifications} {...register("qualifications")} />
+          </Field>
+          <Field
+            label="About the doctor"
+            htmlFor="doc-about"
+            error={errors.about?.message}
+            hint="Shown to patients on the doctor's page. Up to 1000 characters."
+            className="sm:col-span-2"
+          >
+            <textarea
+              id="doc-about"
+              rows={4}
+              placeholder="Experience, areas of interest, languages spoken…"
+              aria-invalid={!!errors.about || undefined}
+              className={`${textareaClass} ${
+                errors.about
+                  ? "border-red-300 focus:border-red-400 focus:ring-red-500/10"
+                  : "border-slate-200 hover:border-slate-300 focus:border-primary-400 focus:ring-primary-500/10"
+              }`}
+              {...register("about")}
+            />
+          </Field>
           <Field label="Login email" htmlFor="doc-email" error={errors.email?.message} required className="sm:col-span-2">
             <Input id="doc-email" type="email" autoComplete="off" icon={<MailIcon className="size-[18px]" />}
                    placeholder="doctor@clinic.example" invalid={!!errors.email} {...register("email")} />
@@ -79,8 +117,18 @@ function DoctorFormModal({ show, doctor, onSave, onClose }) {
             required={!editing}
             className="sm:col-span-2"
           >
-            <Input id="doc-password" type="password" autoComplete="new-password" icon={<LockIcon className="size-[18px]" />}
-                   invalid={!!errors.password} {...register("password")} />
+            <PasswordInput id="doc-password" autoComplete="new-password" icon={<LockIcon className="size-[18px]" />}
+                           invalid={!!errors.password} {...register("password")} />
+          </Field>
+          <Field
+            label="WhatsApp number"
+            htmlFor="doc-phone"
+            error={errors.phone?.message}
+            hint="Optional. Lets the doctor reset a forgotten password with a code on WhatsApp."
+            className="sm:col-span-2"
+          >
+            <Input id="doc-phone" type="tel" autoComplete="off" icon={<PhoneIcon className="size-[18px]" />}
+                   placeholder="+91 98765 43210" invalid={!!errors.phone} {...register("phone")} />
           </Field>
         </div>
 

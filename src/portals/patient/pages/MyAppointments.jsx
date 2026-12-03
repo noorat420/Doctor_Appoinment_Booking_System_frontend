@@ -14,7 +14,7 @@ import {
   SearchIcon,
 } from "../../../components/icons";
 import { splitAppointments } from "../../../lib/appointments";
-import { formatLongDate, relativeDay } from "../../../lib/time";
+import { formatLongDate, formatTime, formatTimeRange, relativeDay } from "../../../lib/time";
 
 const TABS = [
   {
@@ -61,7 +61,7 @@ function AppointmentRow({ appt, tab, onCancel }) {
             {soon ? <span className="font-semibold text-primary-600">{when}</span> : when}
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
-              {appt.start_time} – {appt.end_time}
+              {formatTimeRange(appt.start_time, appt.end_time)}
             </span>
           </p>
         </div>
@@ -242,7 +242,7 @@ function MyAppointments() {
         title="Cancel this appointment?"
         message={
           toCancel
-            ? `Dr. ${toCancel.doctor_name} · ${formatLongDate(toCancel.date)} at ${toCancel.start_time}. The time will be released and we'll confirm the cancellation on WhatsApp.`
+            ? `Dr. ${toCancel.doctor_name} · ${formatLongDate(toCancel.date)} at ${formatTime(toCancel.start_time)}. The time will be released and we'll confirm the cancellation on WhatsApp.`
             : ""
         }
         type="danger"

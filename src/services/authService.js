@@ -40,6 +40,21 @@ export const registerPatient = async ({ name, email, password, phone }) => {
   return res.data;
 };
 
+/**
+ * Forgot password, step 1: ask for a 6-digit code on WhatsApp. Always resolves with the same
+ * generic message (the API never reveals whether the account exists).
+ */
+export const requestPasswordReset = async (email, portal) => {
+  const res = await api.post("/auth/password/forgot", { email, portal });
+  return res.data.message;
+};
+
+/** Forgot password, step 2: code + new password. 400 with err.fields.code if the code is wrong/expired. */
+export const resetPassword = async ({ email, portal, code, password }) => {
+  const res = await api.post("/auth/password/reset", { email, portal, code, password });
+  return res.data.message;
+};
+
 export const logout = () => clearToken();
 
 /** { id, role } from a valid, unexpired token — otherwise null. */

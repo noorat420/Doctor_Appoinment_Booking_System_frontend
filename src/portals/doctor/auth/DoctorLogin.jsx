@@ -13,7 +13,7 @@ function DoctorLogin() {
       subtitle="See today's appointments"
       footer={
         <div className="space-y-2">
-          <p>Need an account or a password reset? Ask your clinic manager.</p>
+          <p>Need an account? Ask your clinic manager.</p>
           <p className="text-xs text-ink-subtle">
             Looking to book a visit?{" "}
             <Link to="/login" className="underline underline-offset-2 hover:text-ink">

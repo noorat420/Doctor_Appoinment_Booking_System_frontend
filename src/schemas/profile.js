@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailField, nameField, newPasswordField } from "./auth";
+import { emailField, nameField, newPasswordField, optionalPhoneField } from "./auth";
 import { DESIGNATIONS, SPECIALIZATIONS } from "../lib/specialties";
 
 export { DESIGNATIONS, SPECIALIZATIONS };
@@ -9,6 +9,10 @@ const profileFields = {
   email: emailField,
   designation: z.enum(DESIGNATIONS, "Select a designation"),
   specialization: z.enum(SPECIALIZATIONS, "Select a specialization"),
+  // Optional; blank clears the value on the server.
+  qualifications: z.string().trim().max(255, "Qualifications must be at most 255 characters"),
+  about: z.string().trim().max(1000, "About must be at most 1000 characters"),
+  phone: optionalPhoneField, // WhatsApp, for password-reset codes
 };
 
 /** POST /manager/doctors — creates the doctor's login too. */

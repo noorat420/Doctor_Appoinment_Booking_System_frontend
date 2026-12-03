@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Field, Input } from "../ui";
+import { Alert, Button, Field, Input, PasswordInput } from "../ui";
 import { useToast } from "../ui/toast-context";
 import { ArrowRightIcon, LockIcon, MailIcon, UserIcon, WarningIcon } from "../icons";
 
@@ -83,8 +83,7 @@ function RegisterForm({ submit, schema, extra, loginPath, buttonVariant = "prima
         </Field>
 
         <Field label="Password" htmlFor="password" error={errors.password?.message} hint="At least 6 characters">
-          <Input
-            type="password"
+          <PasswordInput
             id="password"
             icon={<LockIcon className="size-[18px]" />}
             placeholder="Create a password"

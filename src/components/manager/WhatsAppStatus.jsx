@@ -1,7 +1,7 @@
 import { Avatar, Card, CardHeader } from "../ui";
 import { ChatIcon, PhoneIcon, WarningIcon } from "../icons";
 import { formatPhone } from "../../lib/phone";
-import { formatLongDate, relativeDay } from "../../lib/time";
+import { formatLongDate, formatTime, relativeDay } from "../../lib/time";
 import { needsCall, whatsappProblem } from "../../lib/whatsapp";
 
 // Patients are messaged on WhatsApp when they book and when an appointment is cancelled
@@ -74,7 +74,7 @@ export function CallListCard({ appointments }) {
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-ink">{a.patient_name}</p>
               <p className="text-xs text-ink-muted" title={formatLongDate(a.date)}>
-                {callReason(a)} · {relativeDay(a.date)} at {a.start_time}
+                {callReason(a)} · {relativeDay(a.date)} at {formatTime(a.start_time)}
                 {a.status === "cancelled" && " (cancelled)"}
               </p>
             </div>

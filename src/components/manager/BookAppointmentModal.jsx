@@ -5,7 +5,7 @@ import { CheckIcon, SearchIcon } from "../icons";
 import { bookForPatient, getBookableSlots, searchPatients } from "../../services/managerService";
 import { groupSlotsByDate } from "../../lib/appointments";
 import { formatPhone } from "../../lib/phone";
-import { formatLongDate, relativeDay } from "../../lib/time";
+import { formatLongDate, formatTime, relativeDay } from "../../lib/time";
 
 const stepTitle = "mb-2 text-[13px] font-semibold text-ink";
 
@@ -191,7 +191,7 @@ function BookAppointmentModal({ show, doctors, defaultDoctorId, onBooked, onClos
                           : "bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
                       }`}
                     >
-                      {s.start_time}
+                      {formatTime(s.start_time)}
                     </button>
                   ))}
                 </div>
@@ -205,7 +205,7 @@ function BookAppointmentModal({ show, doctors, defaultDoctorId, onBooked, onClos
         <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-ink-muted">
             {patient && chosen
-              ? `${patient.name} · ${formatLongDate(chosen.date)} at ${chosen.start_time}`
+              ? `${patient.name} · ${formatLongDate(chosen.date)} at ${formatTime(chosen.start_time)}`
               : "The patient is confirmed on WhatsApp."}
           </p>
           <div className="flex justify-end gap-2">

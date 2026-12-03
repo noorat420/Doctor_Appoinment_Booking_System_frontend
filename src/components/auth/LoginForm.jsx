@@ -4,7 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { login, PORTAL_HOME } from "../../services/authService";
 import { loginSchema } from "../../schemas/auth";
-import { Alert, Button, Field, Input } from "../ui";
+import { Alert, Button, Field, Input, PasswordInput } from "../ui";
+import ForgotPasswordModal from "./ForgotPasswordModal";
 import { ArrowRightIcon, InfoIcon, LockIcon, MailIcon, WarningIcon } from "../icons";
 
 /**
@@ -18,11 +19,15 @@ function LoginForm({ portal, buttonVariant = "primary", wrongPortalHint }) {
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get("expired") === "1";
   const [serverError, setServerError] = useState(null);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotKey, setForgotKey] = useState(0);
 
   const {
     register,
     handleSubmit,
     setError,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -69,9 +74,8 @@ function LoginForm({ portal, buttonVariant = "primary", wrongPortalHint }) {
           />
         </Field>
 
-        <Field label="Password" htmlFor="password" className="mb-7" error={errors.password?.message}>
-          <Input
-            type="password"
+        <Field label="Password" htmlFor="password" className="mb-2" error={errors.password?.message}>
+          <PasswordInput
             id="password"
             icon={<LockIcon className="size-[18px]" />}
             placeholder="Enter your password"
@@ -80,6 +84,18 @@ function LoginForm({ portal, buttonVariant = "primary", wrongPortalHint }) {
             {...register("password")}
           />
         </Field>
+        <div className="mb-7 flex justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setForgotKey((k) => k + 1); // fresh dialog each time
+              setForgotOpen(true);
+            }}
+            className="text-[13px] font-semibold text-primary-600 hover:text-primary-700 hover:underline"
+          >
+            Forgot password?
+          </button>
+        </div>
 
         <Button type="submit" variant={buttonVariant} size="lg" loading={isSubmitting} className="w-full">
           {isSubmitting ? (
@@ -91,6 +107,20 @@ function LoginForm({ portal, buttonVariant = "primary", wrongPortalHint }) {
           )}
         </Button>
       </form>
+
+      <ForgotPasswordModal
+        key={forgotKey}
+        show={forgotOpen}
+        portal={portal}
+        buttonVariant={buttonVariant}
+        initialEmail={getValues("email")}
+        onClose={() => setForgotOpen(false)}
+        onReset={(email) => {
+          setServerError(null);
+          setValue("email", email);
+          setValue("password", "");
+        }}
+      />
     </>
   );
 }
